@@ -24,6 +24,7 @@ jobs:
         run: |
           docker run --rm --privileged -v "$PWD:/src" -w /src debian:trixie \
             bash -c 'apt-get update && apt-get install -y ca-certificates && bash scripts/setup-deps.sh && bash scripts/build-iso.sh'
+          sudo chown -R "$(id -u):$(id -g)" build/artifacts
       - name: Install QEMU
         run: sudo apt-get update && sudo apt-get install -y qemu-system-x86 ovmf
       - name: Boot BIOS and capture desktop
