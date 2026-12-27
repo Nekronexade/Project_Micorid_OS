@@ -28,10 +28,15 @@ jobs:
       - name: Install QEMU
         run: sudo apt-get update && sudo apt-get install -y qemu-system-x86 ovmf
       - name: Boot BIOS and capture desktop
-        run: python3 scripts/qemu-smoke.py build/artifacts/micorid-os-2-amd64.iso --firmware bios
+        run: python3 scripts/qemu-smoke.py build/artifacts/micorid-os-2-amd64.iso --firmware bios --timeout 420
       - name: Boot UEFI and capture desktop
         if: always() && !cancelled()
-        run: python3 scripts/qemu-smoke.py build/artifacts/micorid-os-2-amd64.iso --firmware uefi
+        run: python3 scripts/qemu-smoke.py build/artifacts/micorid-os-2-amd64.iso --firmware uefi --timeout 420
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qemu-screens-and-logs
+          path: build/artifacts/qemu/*
       - uses: actions/upload-artifact@v4
         if: always()
         with:

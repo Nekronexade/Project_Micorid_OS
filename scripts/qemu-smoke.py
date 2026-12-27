@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Boot an ISO under QEMU TCG and capture the Plasma desktop and applications."""
 import argparse
+import base64
 import os
 from pathlib import Path
 import shutil
@@ -115,7 +116,7 @@ def run(args):
     with tempfile.TemporaryDirectory(prefix="micorid-qemu-") as tmp:
         tmp = Path(tmp)
         command = ["qemu-system-x86_64", "-accel", "tcg,thread=multi", "-m", "3072", "-smp", "2",
-                   "-device", "virtio-vga", "-display", "none", "-boot", "d",
+                   "-vga", "std", "-display", "none", "-boot", "d",
                    "-cdrom", str(args.iso.resolve()), "-nic", "user,model=e1000",
                    "-monitor", "unix:" + str(tmp / "monitor") + ",server=on,wait=off",
                    "-serial", "file:" + str(out / (args.firmware + "-serial.log")), "-no-reboot"]
@@ -143,6 +144,22 @@ def run(args):
                         break
                     time.sleep(10)
                 else:
+                    # Include a compact diagnostic image in the Actions log.
+                    w, h, pixels = frame
+                    step = max(1, (w + 799) // 800)
+                    nw, nh = (w + step - 1) // step, (h + step - 1) // step
+                    thumb = bytearray()
+                    for y in range(0, h, step):
+                        for x in range(0, w, step):
+                            i = (y*w + x)*3
+                            thumb.extend(v & 0xf0 for v in pixels[i:i+3])
+                    image = tmp / "diagnostic.png"
+                    save_png((nw, nh, bytes(thumb)), image)
+                    print("MICORID_DIAGNOSTIC_BEGIN", flush=True)
+                    encoded = base64.b64encode(image.read_bytes()).decode()
+                    for i in range(0, len(encoded), 100):
+                        print(encoded[i:i+100], flush=True)
+                    print("MICORID_DIAGNOSTIC_END", flush=True)
                     raise TimeoutError("Plasma wallpaper was not detected")
                 save_png(frame, out / (args.firmware + "-welcome.png"))
                 monitor.key("meta_l-d")

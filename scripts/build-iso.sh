@@ -27,7 +27,7 @@ lb config --ignore-system-defaults --mode debian --distribution trixie --archite
     --archive-areas "main contrib non-free-firmware" \
     --debian-installer none --apt-recommends false \
     --chroot-squashfs-compression-type zstd --chroot-squashfs-compression-level 6 \
-    --bootappend-live "boot=live components quiet splash" \
+    --bootappend-live "boot=live components quiet splash console=ttyS0,115200 console=tty0" \
     --iso-application "micorid os" --iso-volume "MICORID_OS_2" --image-name micorid
 lb build
 shopt -s nullglob
