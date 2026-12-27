@@ -31,7 +31,9 @@ The ISO and SHA-256 checksum are written to `build/artifacts/`. Each build uses 
 
 The recipe fixes the Debian release, architecture, package selection and compression settings. Debian mirrors change over time, so repeated builds can contain newer package versions. The image records its installed package versions in `/usr/share/micorid/package-versions.tsv`. For release reproduction, retain the build environment and a matching frozen Debian package mirror. This project does not yet guarantee byte-identical ISOs.
 
-GitHub Actions runs source and package checks on pushes and pull requests. Run **Validate and build** manually using `workflow_dispatch` to build and upload the ISO from a Debian trixie container.
+GitHub Actions runs source and package checks on pushes and pull requests. Push to `micorid-v2` or run **Validate and build** manually using `workflow_dispatch` to build the ISO and boot it with QEMU in BIOS and UEFI modes. The workflow uploads the ISO, checksum, QEMU logs and captured screens as artifacts.
+
+The QEMU smoke test detects the Aurora wallpaper by color and captures screens after launching the store and control through KRunner. Review the screenshots to confirm the intended windows appeared. Software emulation can take 20 minutes per firmware. To run locally, install `qemu-system-x86` and `ovmf`, then run `python3 scripts/qemu-smoke.py build/artifacts/micorid-os-2-amd64.iso --firmware bios` and repeat with `--firmware uefi`.
 
 ## Build and run the applications
 

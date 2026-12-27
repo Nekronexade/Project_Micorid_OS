@@ -26,3 +26,7 @@ qdbus-qt6
 plymouth
 plymouth-themes
 polkitd
+libgl1-mesa-dri
+xserver-xorg-core
+xserver-xorg-input-libinput
+xwayland
