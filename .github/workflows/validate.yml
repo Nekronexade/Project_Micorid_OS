@@ -1,0 +1,29 @@
+name: Validate and build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate sources and packages
+        run: |
+          bash scripts/build-iso.sh --check
+          python3 -m unittest discover -s tests
+          bash scripts/build-apps.sh /tmp/micorid-packages
+  iso:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build on Debian trixie
+        run: |
+          docker run --rm --privileged -v "$PWD:/src" -w /src debian:trixie \
+            bash -c 'apt-get update && apt-get install -y ca-certificates && bash scripts/setup-deps.sh && bash scripts/build-iso.sh'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: micorid-os-2-amd64
+          path: build/artifacts/*

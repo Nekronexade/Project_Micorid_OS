@@ -1,0 +1,7 @@
+background = Image("background.png");
+sprite = Sprite(background);
+fun refresh() {
+    sprite.SetPosition(0, 0, -100);
+    sprite.SetImage(background.Scale(Window.GetWidth(), Window.GetHeight()));
+}
+Plymouth.SetRefreshFunction(refresh);

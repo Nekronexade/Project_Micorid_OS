@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+# live-build invokes binary hooks from the build directory.
+if [ -f binary/boot/grub/grub.cfg ] && [ -f binary/boot/grub/micorid.png ]; then
+    cat >> binary/boot/grub/grub.cfg <<'EOF'
+
+# Micorid Aurora
+if [ "$grub_platform" = "efi" ]; then
+    insmod png
+    background_image /boot/grub/micorid.png
+fi
+EOF
+fi

@@ -1,0 +1,6 @@
+/work/
+/build/artifacts/
+__pycache__/
+*.pyc
+*.deb
+*.iso

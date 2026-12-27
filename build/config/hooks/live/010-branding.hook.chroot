@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+cat > /usr/lib/os-release <<'EOF'
+NAME="micorid os"
+PRETTY_NAME="micorid os 2"
+ID=micorid
+ID_LIKE=debian
+VERSION="2"
+VERSION_ID="2"
+VERSION_CODENAME=trixie
+HOME_URL="https://github.com/Nekronexade/Project_Micorid_OS"
+EOF
+ln -sf ../usr/lib/os-release /etc/os-release
+mkdir -p /etc/sddm.conf.d
+printf '[Theme]\nCurrent=micorid\n' > /etc/sddm.conf.d/micorid.conf
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+    plymouth-set-default-theme micorid
+fi
+mkdir -p /usr/share/micorid
+dpkg-query -W -f='${binary:Package}\t${Version}\n' > /usr/share/micorid/package-versions.tsv
+update-initramfs -u -k all

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=micorid Welcome
+Exec=micorid-control --first-boot
+Icon=micorid
+Terminal=false
