@@ -10,7 +10,9 @@ Micorid OS is a Debian 13 (Trixie), amd64 live desktop built around KDE Plasma. 
 - Centered floating bottom task dock with common launchers.
 - Dolphin remains the file manager; the target is a clean, Finder-inspired browsing experience, not a replacement file manager.
 - One Horizon token palette defines dark and light surfaces, text, outlines, lavender accents and coral highlights.
-- Micorid Qt applications share the token-based stylesheet.
+- Micorid Qt applications share a Material-inspired rounded-control stylesheet.
+- GTK 3 and GTK 4 receive a compatibility CSS layer and matching dark-mode settings.
+- SDDM login styling follows the Horizon dark palette.
 - Blur is disabled by default; keep compositor effects and shadows conservative for integrated graphics and low-memory systems.
 
 ## Desktop configuration
@@ -33,7 +35,9 @@ The canonical palette is themes/horizon-tokens.json. The installed copy is /usr/
 | Accent | #C8A8FF | #7442A8 |
 | Coral | #FF9E94 | #C65359 |
 
-The shared Qt stylesheet covers buttons, tabs, cards, progress bars and sliders. It does not claim to implement the complete Material 3 Expressive motion system or custom wavy slider geometry.
+The shared Qt stylesheet covers buttons, tabs, cards, progress bars, sliders, focus states and selected states. GTK 3/4 compatibility CSS applies matching surfaces, rounded controls, selection and sliders to applications that honor user CSS. The login screen uses the same dark palette. These are Material 3 Expressive-inspired design choices, not Google's official Material 3 implementation.
+
+**Important boundary:** Plasma's own QML widgets are not styled by the Qt application stylesheet, and some libadwaita applications intentionally ignore user GTK CSS. A dedicated version-matched Plasma Style, KWin/Aurorae traffic-light decoration, native notification styling, custom icon family, and expressive motion components still require separate implementation and testing. See `build/config/includes.chroot/usr/share/micorid/HORIZON-DESIGN.md` for the layer map and compatibility notes.
 
 ## Repository map
 
@@ -102,5 +106,7 @@ The December 2026 recovery release contains a Horizon test ISO and split Micorid
 - Secure Boot and real-hardware compatibility have not been validated.
 - Previous CI QEMU smoke tests failed to detect the desktop wallpaper; inspect the artifacts before concluding whether the failure is a detector false negative or a desktop startup failure.
 - Global menu behavior varies by application.
+- GTK compatibility styling is not guaranteed to override libadwaita application styling.
+- Plasma-native QML widgets are not yet fully themed; a dedicated Plasma Style remains future work.
 - Traffic-light window controls, quarter-screen tiling UI, full icon pack and custom Dolphin presentation remain future work.
 - The desktop has not yet been validated on the target low-memory laptop.
