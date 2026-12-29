@@ -1,0 +1,7 @@
+{
+  "name": "Micorid Horizon",
+  "version": 1,
+  "dark": {"background":"#0D0912","surface":"#1B1224","surfaceRaised":"#261A33","surfaceAlt":"#32223F","text":"#F6F0FA","muted":"#BDAFC9","outline":"#493956","accent":"#C8A8FF","accentStrong":"#A879F4","coral":"#FF9E94","teal":"#79D8D0"},
+  "light": {"background":"#F7F1FA","surface":"#FFFBFF","surfaceRaised":"#F0E6F7","surfaceAlt":"#E8D9F1","text":"#24152F","muted":"#6F5C7A","outline":"#D8C8E2","accent":"#7442A8","accentStrong":"#60318F","coral":"#C65359","teal":"#267F7A"},
+  "effects": {"blur":"disabled-by-default","shadow":"subtle","cornerRadius":14,"controlRadius":12}
+}
