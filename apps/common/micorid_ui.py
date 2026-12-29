@@ -5,6 +5,8 @@ from pathlib import Path
 from PyQt6.QtCore import QObject, QProcess, QSettings
 from PyQt6.QtWidgets import QMessageBox
 
+ACCENTS = {"Lavender": "#C8A8FF", "Coral": "#FF9E94", "Teal": "#79D8D0", "Violet": "#A879F4"}
+
 TOKEN_FILE = Path("/usr/share/micorid/horizon-tokens.json")
 FALLBACK = {
     "dark": {"background":"#0D0912","surface":"#1B1224","surfaceRaised":"#261A33",
