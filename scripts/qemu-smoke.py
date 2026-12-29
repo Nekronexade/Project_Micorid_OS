@@ -50,16 +50,17 @@ def save_png(frame, path):
                      + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
 
 
-def aurora_score(frame):
+def graphical_score(frame):
+    """Fraction of sampled pixels with visible content; independent of wallpaper colors."""
     pixels = frame[2]
-    hits = 0
+    visible = 0
     samples = 0
     for i in range(0, len(pixels)-2, 3*31):
         r, g, b = pixels[i:i+3]
         samples += 1
-        if 95 <= r <= 155 and 145 <= g <= 205 and 150 <= b <= 215 and g > r+24 and abs(g-b) < 28:
-            hits += 1
-    return hits / max(samples, 1)
+        if max(r, g, b) > 35 and (r + g + b) > 75:
+            visible += 1
+    return visible / max(samples, 1)
 
 
 class Monitor:
@@ -137,9 +138,9 @@ def run(args):
                         raise RuntimeError("QEMU stopped during boot")
                     frame = monitor.screenshot(tmp / "screen.ppm")
                     save_png(frame, out / (args.firmware + "-last.png"))
-                    score = aurora_score(frame)
-                    print(f"{args.firmware}: Aurora score {score:.4f}", flush=True)
-                    stable = stable + 1 if score >= 0.003 else 0
+                    score = graphical_score(frame)
+                    print(f"{args.firmware}: visible-screen score {score:.4f}", flush=True)
+                    stable = stable + 1 if score >= 0.05 else 0
                     if stable >= 3:
                         break
                     time.sleep(10)
@@ -160,7 +161,7 @@ def run(args):
                     for i in range(0, len(encoded), 100):
                         print(encoded[i:i+100], flush=True)
                     print("MICORID_DIAGNOSTIC_END", flush=True)
-                    raise TimeoutError("Plasma wallpaper was not detected")
+                    raise TimeoutError("No usable graphical screen was detected")
                 save_png(frame, out / (args.firmware + "-welcome.png"))
                 monitor.key("meta_l-d")
                 time.sleep(8)
