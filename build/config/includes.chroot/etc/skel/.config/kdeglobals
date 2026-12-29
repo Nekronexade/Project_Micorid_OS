@@ -1,0 +1,9 @@
+[General]
+ColorScheme=MicoridHorizonDark
+Name=Micorid Horizon
+
+[KDE]
+widgetStyle=Breeze
+
+[Icons]
+Theme=breeze
