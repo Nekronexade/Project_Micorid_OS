@@ -21,6 +21,17 @@ class HorizonPaletteTests(unittest.TestCase):
         installed = (ROOT / "build/config/includes.chroot/usr/share/micorid/horizon-tokens.json").read_bytes()
         self.assertEqual(source, installed)
 
+    def test_gtk3_and_gtk4_horizon_layers_are_seeded(self):
+        base = ROOT / "build/config/includes.chroot/etc/skel/.config"
+        for relative in ("gtk-3.0/gtk.css", "gtk-4.0/gtk.css"):
+            css = (base / relative).read_text(encoding="utf-8")
+            self.assertIn("#0D0912", css)
+            self.assertIn("#C8A8FF", css)
+            self.assertIn("border-radius: 12px", css)
+        for relative in ("gtk-3.0/settings.ini", "gtk-4.0/settings.ini"):
+            settings = (base / relative).read_text(encoding="utf-8")
+            self.assertIn("gtk-application-prefer-dark-theme=1", settings)
+
     def test_both_kde_color_schemes_are_packaged(self):
         schemes = ROOT / "build/config/includes.chroot/usr/share/color-schemes"
         for name in ("MicoridHorizonDark.colors", "MicoridHorizonLight.colors"):
