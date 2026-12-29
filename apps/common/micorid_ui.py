@@ -1,35 +1,73 @@
-"""Shared Qt styling and asynchronous process helpers."""
+"""Shared Horizon Qt styling and asynchronous process helpers."""
 import json
 import sys
 from pathlib import Path
-from PyQt6.QtCore import QObject, QProcess, pyqtSignal, QSettings
-from PyQt6.QtWidgets import QApplication, QMessageBox
+from PyQt6.QtCore import QObject, QProcess, QSettings
+from PyQt6.QtWidgets import QMessageBox
 
-ACCENTS = {"Ocean": "#4266a8", "Iris": "#7955b8", "Jade": "#147d69", "Amber": "#a65b13"}
+ACCENTS = {"Lavender": "#C8A8FF", "Coral": "#FF9E94", "Teal": "#79D8D0", "Violet": "#A879F4"}
+
+TOKEN_FILE = Path("/usr/share/micorid/horizon-tokens.json")
+FALLBACK = {
+    "dark": {"background":"#0D0912","surface":"#1B1224","surfaceRaised":"#261A33",
+             "text":"#F6F0FA","muted":"#BDAFC9","outline":"#493956",
+             "accent":"#C8A8FF","coral":"#FF9E94"},
+    "light": {"background":"#F7F1FA","surface":"#FFFBFF","surfaceRaised":"#F0E6F7",
+              "text":"#24152F","muted":"#6F5C7A","outline":"#D8C8E2",
+              "accent":"#7442A8","coral":"#C65359"}
+}
+
+
+def load_tokens():
+    try:
+        data = json.loads(TOKEN_FILE.read_text(encoding="utf-8"))
+        for mode in ("dark", "light"):
+            if not all(key in data[mode] for key in FALLBACK[mode]):
+                raise ValueError("Incomplete Horizon palette")
+        return data
+    except (OSError, ValueError, TypeError, KeyError):
+        return FALLBACK
 
 
 def style(app):
     settings = QSettings("micorid", "desktop")
-    accent = settings.value("accent", ACCENTS["Ocean"])
-    if accent not in ACCENTS.values():
-        accent = ACCENTS["Ocean"]
-    dark = settings.value("dark", False, type=bool)
-    bg, card, text, line = ("#20232c", "#2b303c", "#edf0fa", "#414858") if dark else (
-        "#f3f5fb", "#ffffff", "#202838", "#d9dfeb")
+    mode = "dark" if settings.value("dark", True, type=bool) else "light"
+    tokens = load_tokens()[mode]
+    accent = settings.value("accent", tokens["accent"])
+    if not isinstance(accent, str) or len(accent) != 7 or not accent.startswith("#"):
+        accent = tokens["accent"]
+    bg = tokens["background"]
+    surface = tokens["surface"]
+    raised = tokens["surfaceRaised"]
+    text = tokens["text"]
+    muted = tokens["muted"]
+    outline = tokens["outline"]
+    coral = tokens["coral"]
+
     app.setStyle("Fusion")
     app.setStyleSheet(f"""
     QWidget {{ color: {text}; font-family: 'Noto Sans', 'DejaVu Sans'; font-size: 10pt; }}
-    QMainWindow, QDialog, QScrollArea {{ background: {bg}; }}
-    QFrame#card {{ background: {card}; border: 1px solid {line}; border-radius: 18px; }}
-    QPushButton, QLineEdit, QComboBox {{ background: {card}; border: 1px solid {line};
-      border-radius: 12px; padding: 8px 14px; }}
-    QPushButton:hover {{ border-color: {accent}; }}
-    QPushButton#primary, QPushButton:checked {{ background: {accent}; color: white; border: none; }}
+    QMainWindow, QDialog, QScrollArea, QMenu {{ background: {bg}; }}
+    QFrame#card {{ background: {surface}; border: 1px solid {outline}; border-radius: 18px; }}
+    QGroupBox {{ border: 1px solid {outline}; border-radius: 14px; margin-top: 12px; padding: 12px; }}
+    QGroupBox::title {{ subcontrol-origin: margin; left: 12px; padding: 0 5px; color: {muted}; }}
+    QPushButton, QToolButton, QLineEdit, QComboBox, QSpinBox {{
+      background: {raised}; border: 1px solid {outline}; border-radius: 12px; padding: 8px 14px; }}
+    QPushButton:hover, QToolButton:hover {{ border-color: {accent}; }}
+    QPushButton:pressed, QPushButton:checked {{ background: {accent}; color: {bg}; }}
+    QPushButton#primary {{ background: {accent}; color: {bg}; border: none; font-weight: 600; }}
+    QPushButton#destructive {{ background: {coral}; color: {bg}; border: none; font-weight: 600; }}
+    QLineEdit:focus, QComboBox:focus {{ border: 2px solid {accent}; }}
+    QTabWidget::pane {{ border: 1px solid {outline}; border-radius: 12px; }}
+    QTabBar::tab {{ background: {raised}; border: 0; border-radius: 10px; padding: 9px 14px; margin: 3px; }}
+    QTabBar::tab:selected {{ background: {accent}; color: {bg}; }}
+    QProgressBar {{ background: {raised}; border: 0; border-radius: 7px; text-align: center; }}
+    QProgressBar::chunk {{ background: {accent}; border-radius: 7px; }}
+    QSlider::groove:horizontal {{ height: 6px; background: {raised}; border-radius: 3px; }}
+    QSlider::handle:horizontal {{ background: {accent}; width: 18px; margin: -6px 0;
+      border-radius: 9px; border: 2px solid {surface}; }}
     QLabel#heading {{ font-size: 21pt; font-weight: 700; }}
-    QLabel#muted {{ color: {accent}; }}
-    QTabWidget::pane {{ border: none; }}
-    QTabBar::tab {{ padding: 10px 16px; }}
-    QTabBar::tab:selected {{ color: {accent}; border-bottom: 2px solid {accent}; }}
+    QLabel#muted {{ color: {muted}; }}
     """)
 
 
@@ -56,8 +94,10 @@ class Jobs(QObject):
             callback(code, out, err or error)
 
         proc.finished.connect(lambda code, status: finish(code))
-        proc.errorOccurred.connect(lambda error: finish(-1, proc.errorString())
-                                   if error == QProcess.ProcessError.FailedToStart else None)
+        proc.errorOccurred.connect(
+            lambda error: finish(-1, proc.errorString())
+            if error == QProcess.ProcessError.FailedToStart else None
+        )
         proc.start(argv[0], list(argv[1:]))
         return proc
 

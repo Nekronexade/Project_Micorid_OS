@@ -24,9 +24,11 @@ def main(args):
     op = args[0]
     if op == "appearance":
         accent, dark = args[1:3]
-        if accent not in ("Ocean", "Iris", "Jade", "Amber") or dark not in ("0", "1"):
+        if accent not in ("Lavender", "Coral", "Teal", "Violet") or dark not in ("0", "1"):
             raise ValueError("Invalid appearance")
-        run("plasma-apply-colorscheme", "Micorid" + accent + ("Dark" if dark == "1" else "Light"))
+        # Accent is stored by the app; KDE receives the matching complete palette.
+        scheme = "MicoridHorizonDark" if dark == "1" else "MicoridHorizonLight"
+        run("plasma-apply-colorscheme", scheme)
     elif op == "tweak":
         position, low, scale = args[1:4]
         if position not in ("bottom", "left", "right") or low not in ("0", "1") or not 80 <= int(scale) <= 150:

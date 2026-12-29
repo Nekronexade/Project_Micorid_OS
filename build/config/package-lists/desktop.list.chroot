@@ -4,6 +4,7 @@ live-config
 live-config-systemd
 plasma-desktop
 plasma-workspace
+plasma-widgets-addons
 kwin-x11
 kwin-wayland
 sddm
