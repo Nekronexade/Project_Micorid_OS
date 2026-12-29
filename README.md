@@ -1,25 +1,56 @@
-# micorid os 2
+# Micorid OS 2 — Horizon desktop
 
-A Debian trixie amd64 live desktop with KDE Plasma, an original Aurora identity, and lightweight Qt applications.
+Micorid OS is a Debian 13 (Trixie), amd64 live desktop built around KDE Plasma. The Horizon visual direction combines macOS-inspired desktop ergonomics with expressive rounded controls and a distinct lavender, plum and coral identity. The project remains Debian-based and uses APT/dpkg and Flatpak.
 
-## Repository
+> **Development status:** source validation and ISO assembly have succeeded in earlier CI runs, but the current QEMU desktop smoke test failed. This branch is a design and integration pass, not a release-ready ISO. BIOS/UEFI boot, application interaction and target-hardware checks still need to pass.
+
+## Design goals
+
+- Compact top panel for global application menus, system status and clock.
+- Centered floating bottom task dock with common launchers.
+- Dolphin remains the file manager; the target is a clean, Finder-inspired browsing experience, not a replacement file manager.
+- One Horizon token palette defines dark and light surfaces, text, outlines, lavender accents and coral highlights.
+- Micorid Qt applications share the token-based stylesheet.
+- Blur is disabled by default; keep compositor effects and shadows conservative for integrated graphics and low-memory systems.
+
+## Desktop configuration
+
+The default Plasma layout is seeded from the system skeleton configuration under build/config/includes.chroot/etc/skel/.config/. It configures a top panel with Plasma's global-menu applet, system tray and clock, plus a centered floating icon-task panel at the bottom.
+
+Global-menu visibility depends on Plasma applet availability and application support. Apps that do not export a global menu keep their own menu. The panel layout is a starting configuration and must be checked in the built ISO.
+
+Traffic-light window buttons, Finder-specific behavior, quarter-screen tiling overlays, and a complete custom icon pack are not implemented by this branch. Dolphin uses its normal Plasma integration.
+
+## Horizon design tokens
+
+The canonical palette is themes/horizon-tokens.json. The installed copy is /usr/share/micorid/horizon-tokens.json. apps/common/micorid_ui.py reads this file and has an embedded fallback. KDE color schemes are installed under /usr/share/color-schemes/.
+
+| Token | Dark | Light |
+| --- | --- | --- |
+| Background | #0D0912 | #F7F1FA |
+| Surface | #1B1224 | #FFFBFF |
+| Raised surface | #261A33 | #F0E6F7 |
+| Accent | #C8A8FF | #7442A8 |
+| Coral | #FF9E94 | #C65359 |
+
+The shared Qt stylesheet covers buttons, tabs, cards, progress bars and sliders. It does not claim to implement the complete Material 3 Expressive motion system or custom wavy slider geometry.
+
+## Repository map
 
 | Path | Purpose |
 | --- | --- |
-| `apps/micorid-store/` | Discover, search, details, package actions and updates |
-| `apps/micorid-utilities/` | Welcome, monitoring, cleanup and desktop preferences |
-| `apps/common/` | Shared Qt styling and asynchronous process handling |
-| `themes/` | Original SVG artwork and generated PNG/KDE color schemes |
-| `build/config/` | live-build package lists, hooks, skeleton, SDDM and Plymouth assets |
-| `scripts/` | Dependency setup, Debian package creation, ISO assembly and validation |
-| `tests/` | Offline backend tests |
-| `.github/workflows/` | Source/package validation and an on-demand ISO build |
-
-The original repository contained only a README. No v1 files, ISO artifacts or workflows were available for reuse.
+| apps/micorid-store/ | Discover, search, details, package actions and updates |
+| apps/micorid-utilities/ | Welcome, monitoring, cleanup and desktop preferences |
+| apps/common/ | Shared Qt styling and asynchronous process handling |
+| themes/ | Original artwork and Horizon design tokens |
+| build/config/ | live-build package lists, hooks, skeleton, SDDM and Plymouth assets |
+| scripts/ | Dependency setup, Debian package creation, ISO assembly and validation |
+| tests/ | Offline backend tests |
+| .github/workflows/ | Source/package validation and on-demand ISO build |
 
 ## Build the ISO
 
-Use an amd64 Debian trixie host or disposable VM with internet access and enough disk space for the chroot and ISO. The build requires root and mount support. A container needs the corresponding mount privileges.
+Use an amd64 Debian Trixie host or disposable VM with internet access, root privileges and enough free disk space for the live-build chroot and ISO.
 
 ```bash
 sudo bash scripts/setup-deps.sh
@@ -27,13 +58,9 @@ bash scripts/build-iso.sh --check
 sudo bash scripts/build-iso.sh
 ```
 
-The ISO and SHA-256 checksum are written to `build/artifacts/`. Each build uses a new `work/live.*` directory. Keep it for diagnostics or remove it after the build has finished. The build targets BIOS via ISOLINUX and UEFI via GRUB, using live-build's hybrid image generation and xorriso. Secure Boot support is not validated.
+The ISO and SHA-256 checksum are written to build/artifacts/. The build targets legacy BIOS via ISOLINUX and UEFI via GRUB, using live-build hybrid image generation and xorriso. Secure Boot is not validated.
 
-The recipe fixes the Debian release, architecture, package selection and compression settings. Debian mirrors change over time, so repeated builds can contain newer package versions. The image records its installed package versions in `/usr/share/micorid/package-versions.tsv`. For release reproduction, retain the build environment and a matching frozen Debian package mirror. This project does not yet guarantee byte-identical ISOs.
-
-GitHub Actions runs source and package checks on pushes and pull requests. Push to `micorid-v2` or run **Validate and build** manually using `workflow_dispatch` to build the ISO and boot it with QEMU in BIOS and UEFI modes. The workflow uploads the ISO, checksum, QEMU logs and captured screens as artifacts.
-
-The QEMU smoke test detects the Aurora wallpaper by color and captures screens after launching the store and control through KRunner. Review the screenshots to confirm the intended windows appeared. Software emulation can take 20 minutes per firmware. To run locally, install `qemu-system-x86` and `ovmf`, then run `python3 scripts/qemu-smoke.py build/artifacts/micorid-os-2-amd64.iso --firmware bios` and repeat with `--firmware uefi`.
+Debian mirrors change over time, so repeated builds can contain newer package versions. The image records installed package versions in /usr/share/micorid/package-versions.tsv. The project does not yet guarantee byte-identical ISO builds.
 
 ## Build and run the applications
 
@@ -46,18 +73,9 @@ micorid-store
 micorid-control
 ```
 
-For standalone development on Debian with `python3-pyqt6`, `python3-apt`, Flatpak and the Plasma tools installed:
+APT changes use the system's native authorization prompt. Flatpak operations use the current user's installation. Network access is needed for Flathub metadata and downloads.
 
-```bash
-/usr/bin/python3 apps/micorid-store/main.py
-/usr/bin/python3 apps/micorid-utilities/main.py
-```
-
-APT changes use the system's native `pkexec` authorization prompt. Flatpak operations use the current user's installation. The first-login welcome app enables the user Flathub remote if it is absent. Its setup page can remove the remote when Flatpak permits removal. Network access is needed for Flathub metadata and downloads. Package search uses the local APT index; use **Updates → Refresh repositories** to refresh it.
-
-The cleaner removes the APT download cache, unused user Flatpak runtimes, or files under the user's micorid temporary cache. Each cleanup asks for confirmation. Desktop preferences require an active Plasma session.
-
-## Validate
+## Validation
 
 ```bash
 bash scripts/build-iso.sh --check
@@ -65,4 +83,24 @@ bash scripts/build-iso.sh --check
 bash scripts/build-apps.sh /tmp/micorid-packages
 ```
 
-After building, boot the ISO in a VM with both legacy BIOS and UEFI firmware. Check the login theme, Plasma panels, welcome flow, store actions and update handling. The live image is intended for a live session and does not include a disk installer.
+CI runs source/package validation on pushes and pull requests. An ISO build runs for pushes to micorid-v2 or manual workflow dispatch, then attempts QEMU boots with BIOS and UEFI firmware. Review uploaded screenshots and serial/QEMU logs; a successful ISO build alone does not prove that the desktop works.
+
+Local QEMU examples:
+
+```bash
+python3 scripts/qemu-smoke.py build/artifacts/micorid-os-2-amd64.iso --firmware bios
+python3 scripts/qemu-smoke.py build/artifacts/micorid-os-2-amd64.iso --firmware uefi
+```
+
+## Recovery images
+
+The December 2026 recovery release contains a Horizon test ISO and split MicoridOS 1.0 ISO assets. See the [recovery release](https://github.com/Nekronexade/Project_Micorid_OS/releases/tag/micorid-recovery-2026-12-27) for the asset names and checksum instructions. These are recovery artifacts; they do not prove that the current micorid-v2 source produces identical images.
+
+## Known limitations and next validation
+
+- This is a live session; there is no disk installer.
+- Secure Boot and real-hardware compatibility have not been validated.
+- Previous CI QEMU smoke tests failed to detect the desktop wallpaper; inspect the artifacts before concluding whether the failure is a detector false negative or a desktop startup failure.
+- Global menu behavior varies by application.
+- Traffic-light window controls, quarter-screen tiling UI, full icon pack and custom Dolphin presentation remain future work.
+- The desktop has not yet been validated on the target low-memory laptop.
